@@ -9,70 +9,14 @@ permissions:
   contents: read
 
 jobs:
-  unit:
-    name: Fixture unit tests
+  secondary:
+    name: Fixture secondary tests
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Prepare unit inputs
-        run: echo 'Unit inputs ready'
-      - name: Run fixture unit tests
+      - name: Prepare fixture inputs
+        run: echo 'Inputs ready'
+      - name: Run fixture secondary tests
         run: |
-          if [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then
-            echo 'FAILED fixture unit tests'
-            python -c 'for i in range(4400): print(f"fixture output {i:04d} " + "x" * 100)'
-            exit 1
-          fi
-          echo 'Fixture unit tests passed'
-      - name: Create invalid fixture report
-        if: failure()
-        run: printf '%s\n' 'intentionally invalid XML' > junit.xml
-      - name: Upload fixture report
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: plotroom-junit-${{ github.run_id }}-${{ github.run_attempt }}-aa54a7aeffd5ab50f941560b326844a5d131855c13a1f5b41cdc2dd5cd75008d
-          path: junit.xml
-
-  build:
-    name: Fixture build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    steps:
-      - name: Prepare build inputs
-        run: echo 'Build inputs ready'
-      - name: Build fixture
-        run: |
-          if [ "$GITHUB_RUN_ATTEMPT" -lt 3 ]; then
-            echo 'Fixture build failed'
-            exit 1
-          fi
-          echo 'Fixture build passed'
-
-  aggregate:
-    name: Aggregate status
-    needs: [unit, build]
-    if: ${{ always() }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    steps:
-      - name: Every check passed
-        env:
-          UNIT_RESULT: ${{ needs.unit.result }}
-          BUILD_RESULT: ${{ needs.build.result }}
-        run: test "$UNIT_RESULT" = success && test "$BUILD_RESULT" = success
-
-  named-aggregate:
-    name: CI checks
-    needs: [unit, build]
-    if: ${{ always() }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    steps:
-      - name: Read job results
-        run: echo 'Checking dependencies'
-      - name: Both jobs passed
-        env:
-          UNIT_RESULT: ${{ needs.unit.result }}
-          BUILD_RESULT: ${{ needs.build.result }}
-        run: test "$UNIT_RESULT" = success && test "$BUILD_RESULT" = success
+          echo 'FAILED fixture secondary tests'
+          exit 1
