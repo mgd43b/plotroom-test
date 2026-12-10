@@ -2,21 +2,24 @@ name: Plotroom fixture CI
 
 "on":
   pull_request:
-    branches: [main, 'accept-pr-ci/**']
+    branches: ['accept-pr-ci/**']
     types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
 
 jobs:
-  secondary:
-    name: Fixture secondary tests
+  deferred:
+    name: Fixture deferred report
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Prepare fixture inputs
-        run: echo 'Inputs ready'
-      - name: Run fixture secondary tests
-        run: |
-          echo 'FAILED fixture secondary tests'
-          exit 1
+      - name: Run fixture validation
+        run: exit 1
+  hold:
+    name: Fixture report window
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Keep the attempt open
+        run: sleep 110
