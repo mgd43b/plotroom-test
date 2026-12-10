@@ -66,70 +66,17 @@ jobs:
             jq -e 'length == 1 and (.[0] | test("^sha256:[0-9a-f]{64}$"))'
           docker image rm "$image"
 
-  root:
-    name: Fixture root failure
-    if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 4
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - name: Run fixture root tests
-        shell: bash
-        run: |
-          for index in $(seq 1 600); do
-            printf 'fixture setup line %04d\n' "$index"
-          done
-          printf 'FAILED tests/test_fixture.py::test_root - AssertionError: fixture root failure\n'
-          for index in $(seq 601 1200); do
-            printf 'fixture teardown line %04d\n' "$index"
-          done
-          exit 1
-
-  dependent:
-    name: Fixture dependent (${{ matrix.kind }})
-    needs: root
-    if: always() && needs.root.result == 'failure'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 4
-    strategy:
-      fail-fast: false
-      matrix:
-        kind: [node, playwright, plain-a, plain-b, plain-c, plain-d, plain-e, plain-f, plain-g, plain-h]
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
-      - name: Run fixture dependent checks
-        env:
-          FIXTURE_KIND: ${{ matrix.kind }}
-        shell: bash
-        run: |
-          case "$FIXTURE_KIND" in
-            node)
-              cat > "$RUNNER_TEMP/fixture.test.cjs" <<'TEST'
-          const { test } = require('node:test');
-          const assert = require('node:assert/strict');
-          test('fixture passing check', () => assert.equal(1, 1));
-          test('fixture dependent failure', () => assert.equal(1, 2));
-          TEST
-              node --test "$RUNNER_TEMP/fixture.test.cjs"
-              ;;
-            playwright)
-              echo '  1) tests/fixture.spec.ts:12:5 › fixture dependent failure'
-              echo '     Error: expect(received).toBe(expected)'
-              echo '  1 failed'
-              for index in $(seq 1 75); do echo "Usage: show-trace [options] fixture usage line $index"; done
-              exit 1
-              ;;
-            *)
-              echo "Error: fixture dependent failure $FIXTURE_KIND"
-              exit 1
-              ;;
-          esac
-
   hold:
     name: Fixture hold
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
-      - name: Hold for cancellation
-        run: sleep 250
+      - name: Hold for cancellation or a rerun
+        shell: bash
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]; then
+            sleep 175
+          elif [[ "$GITHUB_RUN_ATTEMPT" == 2 ]]; then
+            sleep 52
+          fi
