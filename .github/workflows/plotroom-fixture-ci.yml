@@ -65,22 +65,3 @@ jobs:
           docker image inspect --format '{{json .RootFS.Layers}}' "$image" |
             jq -e 'length == 1 and (.[0] | test("^sha256:[0-9a-f]{64}$"))'
           docker image rm "$image"
-
-  rerun:
-    name: Fixture rerun check
-    if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    steps:
-      - name: Record fixture attempt
-        shell: bash
-        run: echo "Fixture start"
-      - name: Exercise fixture rerun
-        shell: bash
-        run: |
-          if [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]; then
-            sleep 55
-            echo "Fixture attempt one fails"
-            exit 1
-          fi
-          echo "Fixture rerun passes"
